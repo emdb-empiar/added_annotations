@@ -1,5 +1,6 @@
 import re
 import json
+import logging
 from datetime import date
 from datetime import timedelta
 import requests
@@ -58,7 +59,10 @@ class Version:
         url = "https://ftp.ebi.ac.uk/pub/databases/Rfam/CURRENT/README"
         try:
             response = requests.get(url, timeout=10)
-        except (requests.exceptions.ConnectTimeout, requests.exceptions.ReadTimeout) as e:
+        except requests.exceptions.RequestException as e:
+            logging.getLogger(__name__).warning(
+                "Unable to fetch Rfam release version; continuing without a version: %s", e
+            )
             return None
         else:
             if response.status_code == 200 and response.content:
